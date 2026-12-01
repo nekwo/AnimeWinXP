@@ -6,6 +6,7 @@ import Notepad from './Notepad';
 import Winamp from './Winamp';
 import Paint from './Paint';
 import MediaPlayer from './MediaPlayer';
+import Research from './Research';
 import iePaper from 'assets/windowsIcons/ie-paper.png';
 import ie from 'assets/windowsIcons/ie.png';
 import mediaPlayer from 'assets/windowsIcons/846(16x16).png';
@@ -18,6 +19,8 @@ import notepadLarge from 'assets/windowsIcons/327(32x32).png';
 import winamp from 'assets/windowsIcons/winamp.png';
 import paintLarge from 'assets/windowsIcons/680(32x32).png';
 import paint from 'assets/windowsIcons/680(16x16).png';
+import researchIcon from 'assets/windowsIcons/308(16x16).png';
+import researchLarge from 'assets/windowsIcons/308(32x32).png';
 
 const gen = () => {
   let id = -1;
@@ -281,6 +284,13 @@ export const defaultIconState = [
     component: MediaPlayer,
     isFocus: false,
   },
+  {
+    id: 7,
+    icon: researchLarge,
+    title: 'Research',
+    component: Research,
+    isFocus: false,
+  },
 ];
 
 export const appSettings = {
@@ -440,6 +450,54 @@ export const appSettings = {
     multiInstance: false,
     injectProps: { src: '/moe.mp4' },
   },
+  Research: {
+    header: {
+      icon: researchIcon,
+      title: 'Research Viewer',
+    },
+    component: Research,
+    defaultSize: {
+      width: Math.min(
+        window.innerWidth - 48,
+        Math.max(980, Math.round(window.innerWidth * 0.59)),
+      ),
+      height: Math.max(540, window.innerHeight - 30 - 48),
+    },
+    defaultOffset: {
+      x: Math.max(
+        12,
+        Math.round(
+          (window.innerWidth -
+            Math.min(
+              window.innerWidth - 48,
+              Math.max(980, Math.round(window.innerWidth * 0.59)),
+            )) /
+            2,
+        ),
+      ),
+      y: Math.max(
+        12,
+        Math.round(
+          (window.innerHeight -
+            30 -
+            Math.max(540, window.innerHeight - 30 - 48)) /
+            2,
+        ),
+      ),
+    },
+    mobileSize: {
+      width: 350,
+      height: 520,
+    },
+    mobileOffset: {
+      x: 10,
+      y: 15,
+    },
+    resizable: true,
+    minimized: false,
+    maximized: false,
+    multiInstance: false,
+  },
 };
 
 export {
@@ -450,4 +508,5 @@ export {
   Notepad,
   Winamp,
   MediaPlayer,
+  Research,
 };

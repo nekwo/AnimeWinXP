@@ -56,6 +56,7 @@ function FooterMenu({ className, onClick }) {
           <Items
             onClick={onClick}
             items={[
+              { icon: documents, text: 'Research' },
               { icon: mine, text: 'Minesweeper' },
               { icon: notepad, text: 'Notepad' },
               { icon: winamp, text: 'Winamp' },

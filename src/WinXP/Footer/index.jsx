@@ -34,11 +34,14 @@ function Footer({
   const [time, setTime] = useState(getTime);
   const [menuOn, setMenuOn] = useState(false);
   const menu = useRef(null);
-  function toggleMenu() {
+  function toggleMenu(e) {
+    e.stopPropagation();
     setMenuOn((on) => !on);
   }
   function _onMouseDown(e) {
     if (e.target.closest('.footer__window')) return;
+    if (e.target.closest('.footer__start')) return;
+    if (e.target.closest('.footer__start__menu')) return;
     onMouseDown();
   }
   function _onClickMenuItem(name) {
@@ -53,18 +56,17 @@ function Footer({
     return () => clearInterval(timer);
   }, [time]);
   useEffect(() => {
+    if (!menuOn) return;
     const target = menu.current;
     if (!target) return;
-    function onMouseDown(e) {
-      if (
-        !target.contains(e.target) &&
-        !e.target.closest('.footer__start') &&
-        menuOn
-      )
+    function handleOutsidePointerDown(e) {
+      if (!target.contains(e.target) && !e.target.closest('.footer__start')) {
         setMenuOn(false);
+      }
     }
-    window.addEventListener('mousedown', onMouseDown);
-    return () => window.removeEventListener('mousedown', onMouseDown);
+    window.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () =>
+      window.removeEventListener('pointerdown', handleOutsidePointerDown);
   }, [menuOn]);
 
   return (
@@ -77,7 +79,8 @@ function Footer({
           src={startButton}
           alt="start"
           className="footer__start"
-          onMouseDown={toggleMenu}
+          draggable={false}
+          onPointerDown={toggleMenu}
         />
         {[...apps].map(
           (app) =>
@@ -143,6 +146,7 @@ const Container = styled.footer`
   bottom: 0;
   right: 0;
   left: 0;
+  z-index: 9999;
   display: flex;
   .footer__items.left {
     height: 100%;
@@ -180,11 +184,11 @@ const Container = styled.footer`
     height: 100%;
     margin-right: 10px;
     position: relative;
+    cursor: pointer;
     &:hover {
       filter: brightness(105%);
     }
     &:active {
-      pointer-events: none;
       filter: brightness(85%);
     }
   }

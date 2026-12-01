@@ -26,7 +26,10 @@ import logo from 'assets/github-logo.png';
 import mine from 'assets/minesweeper/mine-icon.png';
 import windows from 'assets/windowsIcons/windows.png';
 
-function MyComputer({ onClose }) {
+function MyComputer({ onClose, onOpenApp }) {
+  function openResearch() {
+    if (onOpenApp) onOpenApp('Research');
+  }
   function onClickOptionItem(item) {
     switch (item) {
       case 'Close':
@@ -175,7 +178,10 @@ function MyComputer({ onClose }) {
                     My Network Places
                   </div>
                 </div>
-                <div className="com__content__left__card__row">
+                <div
+                  className="com__content__left__card__row"
+                  onClick={openResearch}
+                >
                   <img
                     className="com__content__left__card__img"
                     src={document}
@@ -183,6 +189,19 @@ function MyComputer({ onClose }) {
                   />
                   <div className="com__content__left__card__text link">
                     My Documents
+                  </div>
+                </div>
+                <div
+                  className="com__content__left__card__row"
+                  onClick={openResearch}
+                >
+                  <img
+                    className="com__content__left__card__img"
+                    src={folderSmall}
+                    alt="research"
+                  />
+                  <div className="com__content__left__card__text link">
+                    Research Notes
                   </div>
                 </div>
                 <div className="com__content__left__card__row">
@@ -289,7 +308,24 @@ function MyComputer({ onClose }) {
                   />
                   <div className="com__content__right__card__img-container">
                     <div className="com__content__right__card__text">
-                      User's Documents
+                      User&apos;s Documents
+                    </div>
+                  </div>
+                </div>
+                <div
+                  className="com__content__right__card__item com__content__right__card__item--clickable"
+                  onClick={openResearch}
+                  onDoubleClick={openResearch}
+                  title="Open Research Viewer"
+                >
+                  <img
+                    src={folder}
+                    alt="research folder"
+                    className="com__content__right__card__img"
+                  />
+                  <div className="com__content__right__card__img-container">
+                    <div className="com__content__right__card__text">
+                      Research
                     </div>
                   </div>
                 </div>
@@ -708,6 +744,14 @@ const Div = styled.div`
     width: 200px;
     margin-bottom: 15px;
     height: auto;
+  }
+  .com__content__right__card__item--clickable {
+    cursor: pointer;
+    border-radius: 3px;
+    &:hover .com__content__right__card__text {
+      color: #1c68ff;
+      text-decoration: underline;
+    }
   }
   .com__content__right__card__img {
     width: 45px;

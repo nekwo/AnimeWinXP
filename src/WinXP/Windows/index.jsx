@@ -11,6 +11,7 @@ function Windows({
   onClose,
   onMinimize,
   onMaximize,
+  onOpenApp,
   focusedAppId,
 }) {
   return (
@@ -24,6 +25,7 @@ function Windows({
           onMouseUpClose={onClose}
           onMouseUpMinimize={onMinimize}
           onMouseUpMaximize={onMaximize}
+          onOpenApp={onOpenApp}
           isFocus={focusedAppId === app.id} // for styledWindow
           {...app}
         />
@@ -39,6 +41,7 @@ const Window = memo(function ({
   onMouseUpClose,
   onMouseUpMinimize,
   onMouseUpMaximize,
+  onOpenApp,
   header,
   defaultSize,
   defaultOffset,
@@ -98,6 +101,7 @@ const Window = memo(function ({
     x = offset.x;
     y = offset.y;
   }
+  const Component = component;
   return (
     <div
       className={className}
@@ -136,12 +140,13 @@ const Window = memo(function ({
         />
       </header>
       <div className="app__content">
-        {component({
-          onClose: _onMouseUpClose,
-          onMinimize: _onMouseUpMinimize,
-          isFocus,
-          ...injectProps,
-        })}
+        <Component
+          onClose={_onMouseUpClose}
+          onMinimize={_onMouseUpMinimize}
+          onOpenApp={onOpenApp}
+          isFocus={isFocus}
+          {...injectProps}
+        />
       </div>
     </div>
   );

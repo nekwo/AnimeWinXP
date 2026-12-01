@@ -24,10 +24,63 @@ import Windows from './Windows';
 import Icons from './Icons';
 import { DashedBox } from 'components';
 
+function parseResearchRoute(pathname) {
+  if (
+    !pathname ||
+    (pathname !== '/research' && !pathname.startsWith('/research/'))
+  ) {
+    return { isCleanRoute: false, slug: null };
+  }
+  const match = pathname.match(/^\/research\/([^/]+)\/?$/);
+  if (!match) {
+    return { isCleanRoute: true, slug: null };
+  }
+  try {
+    return { isCleanRoute: true, slug: decodeURIComponent(match[1]) };
+  } catch {
+    return { isCleanRoute: true, slug: match[1] };
+  }
+}
+
+function getInitialApps() {
+  const { isCleanRoute, slug } = parseResearchRoute(window.location.pathname);
+  if (!isCleanRoute) {
+    return defaultAppState;
+  }
+
+  const isMobile = window.innerWidth < 800;
+  const width = Math.min(
+    window.innerWidth - 48,
+    Math.max(980, Math.round(window.innerWidth * 0.59)),
+  );
+  const height = Math.max(540, window.innerHeight - 30 - 48);
+  const x = Math.max(12, Math.round((window.innerWidth - width) / 2));
+  const y = Math.max(12, Math.round((window.innerHeight - 30 - height) / 2));
+
+  return [
+    {
+      ...appSettings.Research,
+      defaultSize: { width, height },
+      defaultOffset: { x, y },
+      mobileSize: {
+        width: Math.max(320, window.innerWidth - 16),
+        height: Math.max(420, window.innerHeight - 46),
+      },
+      mobileOffset: { x: 8, y: 8 },
+      maximized: isMobile,
+      injectProps: { initialSlug: slug, isCleanRoute: true },
+      id: 0,
+      zIndex: 1,
+    },
+  ];
+}
+
+const initialApps = getInitialApps();
+
 const initState = {
-  apps: defaultAppState,
-  nextAppID: defaultAppState.length,
-  nextZIndex: Math.max(...defaultAppState.map((a) => a.zIndex)) + 1,
+  apps: initialApps,
+  nextAppID: initialApps.length,
+  nextZIndex: Math.max(0, ...initialApps.map((a) => a.zIndex)) + 1,
   focusing: FOCUSING.WINDOW,
   icons: defaultIconState,
   selecting: false,
@@ -212,6 +265,14 @@ function WinXP() {
       dispatch({ type: FOCUS_APP, payload: id });
     }
   }
+  const onOpenApp = useCallback((appName, injectProps) => {
+    const appSetting = appSettings[appName];
+    if (!appSetting) return;
+    dispatch({
+      type: ADD_APP,
+      payload: injectProps ? { ...appSetting, injectProps } : appSetting,
+    });
+  }, []);
   function onMouseDownIcon(id) {
     dispatch({ type: FOCUS_ICON, payload: id });
   }
@@ -238,6 +299,8 @@ function WinXP() {
       dispatch({ type: ADD_APP, payload: appSettings.Minesweeper });
     else if (o === 'My Computer')
       dispatch({ type: ADD_APP, payload: appSettings['My Computer'] });
+    else if (o === 'Research' || o === 'My Documents')
+      dispatch({ type: ADD_APP, payload: appSettings.Research });
     else if (o === 'Notepad')
       dispatch({ type: ADD_APP, payload: appSettings.Notepad });
     else if (o === 'Winamp')
@@ -309,6 +372,7 @@ function WinXP() {
         onClose={onCloseApp}
         onMinimize={onMinimizeWindow}
         onMaximize={onMaximizeWindow}
+        onOpenApp={onOpenApp}
         focusedAppId={focusedAppId}
       />
       <Footer

@@ -5,27 +5,42 @@
   "author": "ShizukuIchi <shizukuichi@gmail.com>",
   "homepage": "https://winxp.now.sh",
   "dependencies": {
+    "katex": "^0.19.1",
     "lodash.samplesize": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
     "react-use": "^17.6.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
     "styled-components": "^6.3.12",
     "webamp": "^2.2.0"
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-research-og.mjs",
     "preview": "vite preview",
     "lint": "eslint src"
   },
   "eslintConfig": {
+    "env": {
+      "browser": true,
+      "es2022": true
+    },
+    "parserOptions": {
+      "ecmaVersion": "latest",
+      "sourceType": "module"
+    },
     "extends": [
       "plugin:react/recommended",
       "plugin:react-hooks/recommended",
       "plugin:prettier/recommended"
     ],
     "settings": {
-      "react": { "version": "detect" }
+      "react": {
+        "version": "detect"
+      }
     },
     "rules": {
       "react/prop-types": "off",
