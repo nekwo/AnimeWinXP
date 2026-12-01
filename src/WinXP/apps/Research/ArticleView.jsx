@@ -19,7 +19,10 @@ function escapeCurrencyDollars(markdown = '') {
     .map((part, idx) => {
       if (idx % 2 === 1) return part;
       // Escape unescaped currency like $0.25, $91.25, $1/day, $100
-      return part.replace(/(^|[^\\$])\$(\d[\d,]*(?:\.\d+)?)(?!\$)/g, '$1\\$$2');
+      return part.replace(
+        /(^|[^\\$])\$(\d[\d,]*(?:\.\d+)?)(?!\$)/g,
+        (_, prefix, num) => `${prefix}\\$${num}`,
+      );
     })
     .join('');
 }
