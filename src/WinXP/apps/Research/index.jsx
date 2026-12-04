@@ -287,6 +287,16 @@ function Research({
     [historyIndex, isCleanRoute],
   );
 
+  const handleSelectSlug = useCallback(
+    (slug) => navigateTo(slug),
+    [navigateTo],
+  );
+
+  const handleNavigateIndex = useCallback(
+    () => navigateTo(null),
+    [navigateTo],
+  );
+
   // Sync browser Back/Forward
   useEffect(() => {
     function handlePopState() {
@@ -713,8 +723,8 @@ function Research({
               posts={posts}
               activeSlug={activeSlug}
               activePost={activePost}
-              onSelectSlug={(slug) => navigateTo(slug)}
-              onSelectIndex={() => navigateTo(null)}
+              onSelectSlug={handleSelectSlug}
+              onSelectIndex={handleNavigateIndex}
               onScrollToHeading={handleScrollToHeading}
               searchQuery={searchQuery}
               onSearchQueryChange={setSearchQuery}
@@ -767,9 +777,9 @@ function Research({
               error={docError}
               zoom={zoom}
               onRetry={handleRefresh}
-              onSelectSlug={(slug) => navigateTo(slug)}
+              onSelectSlug={handleSelectSlug}
               onScrollToHeading={handleScrollToHeading}
-              onNavigateIndex={() => navigateTo(null)}
+              onNavigateIndex={handleNavigateIndex}
             />
           ) : (
             <ResearchIndex
@@ -777,7 +787,7 @@ function Research({
               sourceInfo={sourceInfo}
               loading={discovering}
               zoom={zoom}
-              onSelectSlug={(slug) => navigateTo(slug)}
+              onSelectSlug={handleSelectSlug}
             />
           )}
         </main>
@@ -1102,6 +1112,7 @@ const Div = styled.div`
     padding: 20px 28px 32px;
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior-y: contain;
     background: #e8e6dc;
     box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.08);
     position: relative;

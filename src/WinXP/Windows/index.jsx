@@ -55,7 +55,7 @@ const Window = memo(function ({
   className,
 }) {
   function _onMouseDown() {
-    onMouseDown(id);
+    if (!isFocus) onMouseDown(id);
   }
   function _onMouseUpClose() {
     onMouseUpClose(id);
@@ -86,7 +86,8 @@ const Window = memo(function ({
       bottom: windowHeight - 31,
       left: 1,
     },
-    resizable,
+    resizable: resizable && !maximized,
+    draggable: !maximized,
     resizeThreshold: 10,
   });
   let width, height, x, y;

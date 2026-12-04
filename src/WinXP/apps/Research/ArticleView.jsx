@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { memo, useMemo, useRef } from 'react';
 import styled from 'styled-components';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -156,7 +156,7 @@ function extractReactText(node) {
   return '';
 }
 
-export function PaperArticle({
+export const PaperArticle = memo(function PaperArticle({
   post,
   allPosts = [],
   zoom = 100,
@@ -164,6 +164,11 @@ export function PaperArticle({
   onScrollToHeading,
   onNavigateIndex,
 }) {
+  const onSelectSlugRef = useRef(onSelectSlug);
+  const onScrollToHeadingRef = useRef(onScrollToHeading);
+  onSelectSlugRef.current = onSelectSlug;
+  onScrollToHeadingRef.current = onScrollToHeading;
+
   const intro = useMemo(
     () => extractTextbookIntro(post.body || ''),
     [post.body],
@@ -179,7 +184,7 @@ export function PaperArticle({
     ? `${displayTitle} / ${displaySubtitle}`.toUpperCase()
     : displayTitle.toUpperCase();
 
-  const markdownComponents = useMemo(() => {
+  const renderedMarkdown = useMemo(() => {
     const usedIds = new Map();
 
     function allocateHeadingId(children) {
@@ -189,7 +194,7 @@ export function PaperArticle({
       return count === 0 ? base : `${base}-${count + 1}`;
     }
 
-    return {
+    const components = {
       h1: ({ children, ...props }) => {
         const text = extractReactText(children).trim();
         const isPartBanner = /^PART\s+/i.test(text);
@@ -252,7 +257,9 @@ export function PaperArticle({
               className="paper__anchor-link"
               onClick={(e) => {
                 e.preventDefault();
-                if (onScrollToHeading) onScrollToHeading(targetId);
+                if (onScrollToHeadingRef.current) {
+                  onScrollToHeadingRef.current(targetId);
+                }
               }}
               {...props}
             >
@@ -262,13 +269,15 @@ export function PaperArticle({
         }
 
         const internalSlug = resolveRelativeDocSlug(href, post, allPosts);
-        if (internalSlug && onSelectSlug) {
+        if (internalSlug && onSelectSlugRef.current) {
           return (
             <a
               href={`/research/${internalSlug}`}
               onClick={(e) => {
                 e.preventDefault();
-                onSelectSlug(internalSlug);
+                if (onSelectSlugRef.current) {
+                  onSelectSlugRef.current(internalSlug);
+                }
               }}
               {...props}
             >
@@ -289,7 +298,17 @@ export function PaperArticle({
         </div>
       ),
     };
-  }, [post, allPosts, onSelectSlug, onScrollToHeading]);
+
+    return (
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeKatex]}
+        components={components}
+      >
+        {escapeCurrencyDollars(intro.body || '')}
+      </ReactMarkdown>
+    );
+  }, [intro.body, post, allPosts]);
 
   return (
     <PaperSheet style={{ '--paper-zoom': zoom / 100 }}>
@@ -337,18 +356,10 @@ export function PaperArticle({
         )}
       </header>
 
-      <div className="paper__body">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm, remarkMath]}
-          rehypePlugins={[rehypeKatex]}
-          components={markdownComponents}
-        >
-          {escapeCurrencyDollars(intro.body || '')}
-        </ReactMarkdown>
-      </div>
+      <div className="paper__body">{renderedMarkdown}</div>
     </PaperSheet>
   );
-}
+});
 
 function ArticleView({
   post,
@@ -493,6 +504,7 @@ export const PaperSheet = styled.article`
   }
 
   box-sizing: border-box;
+  color-scheme: only light;
   width: 100%;
   max-width: calc(860px * var(--paper-zoom, 1));
   margin: 0 auto;

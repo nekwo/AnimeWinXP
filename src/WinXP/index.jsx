@@ -132,6 +132,19 @@ const reducer = (state, action = { type: '' }) => {
               : FOCUSING.DESKTOP,
       };
     case FOCUS_APP: {
+      const target = state.apps.find((app) => app.id === action.payload);
+      if (!target) return state;
+      const topZIndex = state.apps.reduce(
+        (max, app) => (!app.minimized && app.zIndex > max ? app.zIndex : max),
+        -1,
+      );
+      if (
+        state.focusing === FOCUSING.WINDOW &&
+        !target.minimized &&
+        target.zIndex === topZIndex
+      ) {
+        return state;
+      }
       const apps = state.apps.map((app) =>
         app.id === action.payload
           ? { ...app, zIndex: state.nextZIndex, minimized: false }

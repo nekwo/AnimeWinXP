@@ -6,6 +6,7 @@ function useElementResize(ref, options) {
     defaultSize,
     boundary,
     resizable = true,
+    draggable = true,
     resizeThreshold = 10,
     constraintSize = 200,
   } = options;
@@ -14,7 +15,7 @@ function useElementResize(ref, options) {
   const cursorPos = useCursor(ref, resizeThreshold, resizable);
   useEffect(() => {
     const target = ref.current;
-    if (!target) return;
+    if (!target || (!draggable && !resizable)) return;
     const dragTarget = options.dragRef && options.dragRef.current;
     const cover = document.createElement('div');
     cover.style.position = 'fixed';
@@ -307,7 +308,7 @@ function useElementResize(ref, options) {
       originMouseX = pageX;
       originMouseY = pageY;
       _boundary = { ...boundary };
-      if (dragTarget && e.target === dragTarget) {
+      if (draggable && dragTarget && e.target === dragTarget) {
         shouldCover = true;
         return onDragStart(e);
       }
@@ -416,7 +417,7 @@ function useElementResize(ref, options) {
       cover.remove();
     };
     // eslint-disable-next-line
-  }, [boundary.top, boundary.right, boundary.bottom, boundary.left, cursorPos]);
+  }, [boundary.top, boundary.right, boundary.bottom, boundary.left, cursorPos, resizable, draggable]);
   return { offset, size };
 }
 function useCursor(ref, threshold, resizable) {
@@ -491,7 +492,7 @@ function useCursor(ref, threshold, resizable) {
       window.removeEventListener('mouseup', onMouseUp);
     };
     // eslint-disable-next-line
-  }, []);
+  }, [resizable]);
   return position;
 }
 
