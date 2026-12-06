@@ -469,10 +469,12 @@ const StatusBar = styled.div`
   border-top: 1px solid #c1c1c8;
   padding: 0px 10px;
   height: 18px;
-  font-family: 'Microsoft Sans Serif', Arial, Tahoma, sans-serif;
+  font-family: 'Segoe UI', Arial, sans-serif;
   font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.015em;
   line-height: 1;
-  color: #88b6ff;
+  color: #9bc2ff;
   flex-shrink: 0;
 `;
 
