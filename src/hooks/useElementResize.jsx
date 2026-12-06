@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 function useElementResize(ref, options) {
   const {
@@ -12,6 +12,8 @@ function useElementResize(ref, options) {
   } = options;
   const [offset, setOffset] = useState(defaultOffset);
   const [size, setSize] = useState(defaultSize);
+  const sizeRef = useRef(defaultSize);
+  sizeRef.current = size;
   const cursorPos = useCursor(ref, resizeThreshold, resizable);
   useEffect(() => {
     const target = ref.current;
@@ -304,6 +306,8 @@ function useElementResize(ref, options) {
       return '';
     }
     function onMouseDown(e) {
+      previousSize.width = sizeRef.current.width;
+      previousSize.height = sizeRef.current.height;
       const { pageX, pageY } = normalizeEvent(e);
       originMouseX = pageX;
       originMouseY = pageY;
@@ -418,7 +422,7 @@ function useElementResize(ref, options) {
     };
     // eslint-disable-next-line
   }, [boundary.top, boundary.right, boundary.bottom, boundary.left, cursorPos, resizable, draggable]);
-  return { offset, size };
+  return { offset, size, setSize };
 }
 function useCursor(ref, threshold, resizable) {
   const [position, setPosition] = useState('');

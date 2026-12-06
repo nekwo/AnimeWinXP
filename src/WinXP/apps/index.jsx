@@ -124,8 +124,37 @@ export const defaultAppState = [
       icon: mediaPlayer,
     },
     defaultSize: {
+      width: 570,
+      height: 696,
+    },
+    defaultOffset: {
+      x: 250,
+      y: 550,
+    },
+    resizable: true,
+    minimized: false,
+    maximized: false,
+    mobileSize: { width: 300, height: 426 },
+    mobileOffset: { x: 20, y: 270 },
+    injectProps: {
+      src: '/boi.mp4',
+      autoPlayOnClick: true,
+      defaultMuted: false,
+      loop: false,
+      priority: true,
+    },
+    id: genId(),
+    zIndex: 11,
+  },
+  {
+    component: MediaPlayer,
+    header: {
+      title: 'Windows Media Player',
+      icon: mediaPlayer,
+    },
+    defaultSize: {
       width: 1040,
-      height: 712,
+      height: 706,
     },
     defaultOffset: {
       x: 900,
@@ -134,7 +163,7 @@ export const defaultAppState = [
     resizable: true,
     minimized: false,
     maximized: false,
-    mobileSize: { width: 340, height: 260 },
+    mobileSize: { width: 340, height: 319 },
     mobileOffset: { x: 20, y: 60 },
     injectProps: { src: '/moe.mp4', autoPlayOnClick: true, defaultMuted: true, loop: true },
     id: genId(),
@@ -148,30 +177,7 @@ export const defaultAppState = [
     },
     defaultSize: {
       width: 570,
-      height: 698,
-    },
-    defaultOffset: {
-      x: 250,
-      y: 550,
-    },
-    resizable: true,
-    minimized: false,
-    maximized: false,
-    mobileSize: { width: 300, height: 420 },
-    mobileOffset: { x: 20, y: 270 },
-    injectProps: { src: '/boi.mp4', autoPlayOnClick: true, defaultMuted: false, loop: false },
-    id: genId(),
-    zIndex: 11,
-  },
-  {
-    component: MediaPlayer,
-    header: {
-      title: 'Windows Media Player',
-      icon: mediaPlayer,
-    },
-    defaultSize: {
-      width: 570,
-      height: 698,
+      height: 696,
     },
     defaultOffset: {
       x: 1950,
@@ -180,7 +186,7 @@ export const defaultAppState = [
     resizable: true,
     minimized: false,
     maximized: false,
-    mobileSize: { width: 300, height: 420 },
+    mobileSize: { width: 300, height: 426 },
     mobileOffset: { x: 340, y: 60 },
     injectProps: { src: '/videos/tomoko.mp4', autoPlayOnClick: true, defaultMuted: true, loop: true},
     id: genId(),
@@ -194,7 +200,7 @@ export const defaultAppState = [
     },
     defaultSize: {
       width: 570,
-      height: 460,
+      height: 451,
     },
     defaultOffset: {
       x: 1950,
@@ -203,7 +209,7 @@ export const defaultAppState = [
     resizable: true,
     minimized: false,
     maximized: false,
-    mobileSize: { width: 300, height: 300 },
+    mobileSize: { width: 300, height: 299 },
     mobileOffset: { x: 340, y: 500 },
     injectProps: { src: '/videos/monogatari_loud.mp4', autoPlayOnClick: true, defaultMuted: true, loop: true},
     id: genId(),
@@ -217,7 +223,7 @@ export const defaultAppState = [
     },
     defaultSize: {
       width: 570,
-      height: 460,
+      height: 451,
     },
     defaultOffset: {
       x: 1150,
@@ -226,7 +232,7 @@ export const defaultAppState = [
     resizable: true,
     minimized: false,
     maximized: false,
-    mobileSize: { width: 300, height: 300 },
+    mobileSize: { width: 300, height: 299 },
     mobileOffset: { x: 20, y: 580 },
     injectProps: { src: '/videos/tlr.mp4', autoPlayOnClick: true, defaultMuted: true, loop: true},
     id: genId(),
@@ -438,7 +444,7 @@ export const appSettings = {
     component: MediaPlayer,
     defaultSize: {
       width: 520,
-      height: 390,
+      height: 418,
     },
     defaultOffset: {
       x: 590,

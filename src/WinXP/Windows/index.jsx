@@ -76,7 +76,7 @@ const Window = memo(function ({
   const isMobile = windowWidth < 800;
   const resolvedSize = (isMobile && mobileSize) ? mobileSize : defaultSize;
   const resolvedOffset = (isMobile && mobileOffset) ? mobileOffset : defaultOffset;
-  const { offset, size } = useElementResize(ref, {
+  const { offset, size, setSize } = useElementResize(ref, {
     dragRef,
     defaultOffset: resolvedOffset,
     defaultSize: resolvedSize,
@@ -145,6 +145,7 @@ const Window = memo(function ({
           onClose={_onMouseUpClose}
           onMinimize={_onMouseUpMinimize}
           onOpenApp={onOpenApp}
+          onResize={setSize}
           isFocus={isFocus}
           {...injectProps}
         />

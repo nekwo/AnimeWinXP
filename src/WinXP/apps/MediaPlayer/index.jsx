@@ -3,7 +3,15 @@ import styled from 'styled-components';
 import { WindowDropDowns } from 'components';
 import dropDownData from './dropDownData';
 
-export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick = false, defaultMuted = false, loop = false }) {
+export default function MediaPlayer({
+  onClose,
+  onResize,
+  src = '/moe.mp4',
+  autoPlayOnClick = false,
+  defaultMuted = false,
+  loop = false,
+  priority = false,
+}) {
   const fileName = decodeURIComponent(
     String(src || '')
       .split('/')
@@ -14,6 +22,8 @@ export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick
   const [bitrateKbps, setBitrateKbps] = useState(null);
   const [volume, setVolume] = useState(70);
   const [muted, setMuted] = useState(defaultMuted);
+  const containerRef = useRef(null);
+  const nowPlayingRef = useRef(null);
   const videoRef = useRef(null);
   const seekTrackRef = useRef(null);
   const seekFillRef = useRef(null);
@@ -26,7 +36,7 @@ export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick
 
   function updateSeekDom(pct) {
     if (seekFillRef.current) seekFillRef.current.style.width = `${pct}%`;
-    if (seekThumbRef.current) seekThumbRef.current.style.left = `calc(${pct}% - 9px)`;
+    if (seekThumbRef.current) seekThumbRef.current.style.left = `calc(${pct}% - 7px)`;
   }
 
   useEffect(() => {
@@ -215,6 +225,34 @@ export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick
       video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
   }
 
+  function fitToOriginalVideoSize() {
+    const video = videoRef.current;
+    if (!video || !onResize || !video.videoWidth || !video.videoHeight) return;
+    const containerRect = containerRef.current?.getBoundingClientRect();
+    const nowPlayingRect = nowPlayingRef.current?.getBoundingClientRect();
+    const chromeW =
+      containerRect && nowPlayingRect
+        ? Math.round(containerRect.width - nowPlayingRect.width) + 6
+        : 10;
+    const chromeH =
+      containerRect && nowPlayingRect
+        ? Math.round(containerRect.height - nowPlayingRect.height) + 31
+        : 152;
+
+    const maxVideoW = Math.max(200, window.innerWidth - 16 - chromeW);
+    const maxVideoH = Math.max(150, window.innerHeight - 46 - chromeH);
+    const scale = Math.min(
+      1,
+      maxVideoW / video.videoWidth,
+      maxVideoH / video.videoHeight,
+    );
+
+    onResize({
+      width: Math.round(video.videoWidth * scale) + chromeW,
+      height: Math.round(video.videoHeight * scale) + chromeH,
+    });
+  }
+
   const statusText = playing
     ? fileName
       ? bitrateKbps
@@ -224,19 +262,33 @@ export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick
     : 'Paused';
 
   return (
-    <Container>
+    <Container ref={containerRef}>
       <MenuBar>
         <WindowDropDowns items={dropDownData} onClickItem={onClickOptionItem} />
       </MenuBar>
       <Body>
-        <NowPlaying>
+        <TopBar>
+          <TopBarLeft />
+          <TopBarRight>
+            <TopDeadBtn $bg="/buttons/Bitmap1807.png" aria-hidden="true" />
+            <TopFitBtn
+              type="button"
+              title="fit screen to original video size"
+              aria-label="fit screen to original video size"
+              onClick={fitToOriginalVideoSize}
+            />
+            <TopDeadBtn $bg="/buttons/Bitmap1814.png" aria-hidden="true" />
+          </TopBarRight>
+        </TopBar>
+        <NowPlaying ref={nowPlayingRef}>
           <Video
             ref={videoRef}
             src={src}
             muted={muted}
             loop={loop}
             playsInline
-            preload="metadata"
+            preload={priority ? 'auto' : 'metadata'}
+            fetchPriority={priority ? 'high' : 'low'}
           />
         </NowPlaying>
         <StatusBar>
@@ -284,7 +336,7 @@ export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick
                 <VolumeTrack>
                   <VolumeFill style={{ width: `${muted ? 0 : volume}%` }} />
                 </VolumeTrack>
-                <VolumeThumb style={{ left: `calc(${muted ? 0 : volume}% - 9px)` }} />
+                <VolumeThumb style={{ left: `calc(${muted ? 0 : volume}% - 7px)` }} />
               </VolumeWrapper>
             </VolumeGroup>
           </BottomRow>
@@ -319,8 +371,61 @@ const Body = styled.div`
   flex-direction: column;
   flex: 1;
   overflow: hidden;
-  background: #ebe9d8;               
+  background: #ebe9d8;
   padding: 2px;
+`;
+
+const TopBar = styled.div`
+  display: flex;
+  align-items: center;
+  height: 13px;
+  flex-shrink: 0;
+  overflow: hidden;
+`;
+
+const TopBarLeft = styled.div`
+  flex: 1;
+  height: 13px;
+  background: url('/buttons/Bitmap1801.png') left top / 30px 13px repeat-x;
+`;
+
+const TopBarRight = styled.div`
+  width: 102px;
+  height: 13px;
+  flex-shrink: 0;
+  background: url('/buttons/Bitmap1803.png') left top / 102px 13px no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-right: 10px;
+  box-sizing: border-box;
+`;
+
+const TopDeadBtn = styled.span`
+  width: 16px;
+  height: 13px;
+  flex-shrink: 0;
+  background: url(${(p) => p.$bg}) center / 16px 13px no-repeat;
+  pointer-events: none;
+`;
+
+const TopFitBtn = styled.button`
+  width: 16px;
+  height: 13px;
+  flex-shrink: 0;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: url('/buttons/Bitmap1808.png') center / 16px 13px no-repeat;
+  @media (hover: hover) {
+    &:hover {
+      background: url('/buttons/Bitmap1809.png') center / 16px 13px no-repeat;
+    }
+  }
+  &:active {
+    background: url('/buttons/Bitmap1810.png') center / 16px 13px no-repeat;
+  }
 `;
 
 const NowPlaying = styled.div`
@@ -335,11 +440,12 @@ const StatusBar = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: #000;
   border-top: 1px solid #c1c1c8;
-  padding: 0px 20px;
-  font-size: 15px;
+  padding: 0px 14px;
+  height: 21px;
+  font-size: 13px;
   color: #8dafd4;
   flex-shrink: 0;
 `;
@@ -347,12 +453,12 @@ const StatusBar = styled.div`
 const StatusLabel = styled.span`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   flex: 1;
   img {
-    width: 42px;
-    height: 22px;
+    width: 30px;
+    height: 16px;
     object-fit: contain;
     flex-shrink: 0;
   }
@@ -397,13 +503,13 @@ const Controls = styled.div`
     #3b4088 100%
   );
   border-bottom: 1px solid #1a2a52;
-  padding: 4px 8px;
-  height: 60px;
+  padding: 3px 6px;
+  height: 46px;
   box-sizing: border-box;
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 `;
 
 const ControlsRight = styled.div`
@@ -411,19 +517,19 @@ const ControlsRight = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
 `;
 
 
 const SeekBackBtn = styled.button`
-  width: 20px;
-  height: 16px;
+  width: 16px;
+  height: 13px;
   flex-shrink: 0;
   border: none;
   background: url('/buttons/Bitmap1832.png') center / contain no-repeat;
   cursor: pointer;
   padding: 0;
-  margin-right: 8px;
+  margin-right: 6px;
   @media (hover: hover) {
     &:hover {
       background: url('/buttons/Bitmap1834.png') center / contain no-repeat;
@@ -435,14 +541,14 @@ const SeekBackBtn = styled.button`
 `;
 
 const SeekFwdBtn = styled.button`
-  width: 20px;
-  height: 16px;
+  width: 16px;
+  height: 13px;
   flex-shrink: 0;
   border: none;
   background: url('/buttons/Bitmap1836.png') center / contain no-repeat;
   cursor: pointer;
   padding: 0;
-  margin-left: 4px;
+  margin-left: 3px;
   @media (hover: hover) {
     &:hover {
       background: url('/buttons/Bitmap1838.png') center / contain no-repeat;
@@ -457,13 +563,13 @@ const SeekRow = styled.div`
   display: flex;
   align-items: center;
   position: relative;
-  top: 4px;
-  margin-left: -12px;
+  top: 3px;
+  margin-left: -8px;
 `;
 
 const SeekTrack = styled.div`
   flex: 1;
-  height: 6px;
+  height: 5px;
   border-radius: 2px;
   background: linear-gradient(to bottom, #2a4a8a 0%, #3a5faa 5%, #5580c8 30%, #7ba3dc 90%, #c8d8f0 100%);
   position: relative;
@@ -486,8 +592,8 @@ const SeekThumb = styled.div`
   position: absolute;
   top: 50%;
   transform: translateY(-50%) rotate(90deg);
-  width: 18px;
-  height: 13px;
+  width: 14px;
+  height: 10px;
   background: url('/buttons/Bitmap2242.png') center / contain no-repeat;
   cursor: grab;
   @media (hover: hover) {
@@ -504,24 +610,24 @@ const BottomRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 18px;
+  gap: 14px;
   position: relative;
-  top: 4px;
+  top: 3px;
 `;
 
 const TransportGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 0px;
-  margin-left: -7px;
+  margin-left: -5px;
 `;
 
 const PlayPauseBtn = styled.button`
-  width: 43px;
-  height: 47px;
+  width: 32px;
+  height: 35px;
   flex-shrink: 0;
   border: none;
-  margin-left: -8px;
+  margin-left: -6px;
   background: url(${(p) =>
       p.$playing
         ? '/buttons/Bitmap1818_pause.png'
@@ -541,15 +647,15 @@ const PlayPauseBtn = styled.button`
 `;
 
 const StopBtn = styled.button`
-  width: 37px;
-  height: 37px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   border: none;
   background: url('/buttons/Bitmap1821.png') center / contain no-repeat;
   cursor: pointer;
   padding: 0;
-  margin-left: -11px;
-  margin-top: 10px;
+  margin-left: -8px;
+  margin-top: 7px;
   @media (hover: hover) {
     &:hover {
       background: url('/buttons/Bitmap1822.png') center / contain no-repeat;
@@ -558,8 +664,8 @@ const StopBtn = styled.button`
 `;
 
 const NextBtn = styled.button`
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
   border: none;
   background: url('/buttons/Bitmap1825_right.png') center / contain no-repeat;
@@ -573,8 +679,8 @@ const NextBtn = styled.button`
 `;
 
 const PrevBtn = styled.button`
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
   border: none;
   background: url('/buttons/Bitmap1825_left.png') center / contain no-repeat;
@@ -591,13 +697,13 @@ const PrevBtn = styled.button`
 const VolumeGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 1px;
 `;
 
 const MuteBtn = styled.button`
-  width: 27px;
-  height: 22px;
+  width: 20px;
+  height: 17px;
   flex-shrink: 0;
   border: none;
   background: url(${(p) => (p.$muted ? '/buttons/Bitmap1842.png' : '/buttons/Bitmap1840.png')}) center / 100% 100% no-repeat;
@@ -611,19 +717,19 @@ const MuteBtn = styled.button`
 `;
 
 const VolumeWrapper = styled.div`
-  width: 40px;
-  height: 12px;
+  width: 32px;
+  height: 11px;
   position: relative;
   cursor: pointer;
   align-self: center;
   overflow: visible;
-  margin-top: -4px;
+  margin-top: -3px;
 `;
 
 const VolumeTrack = styled.div`
   position: absolute;
   inset: 0;
-  clip-path: path('M 2 8 Q 0 8 0 11 Q 0 14 2 14 L 30 14 L 40 3 Z');
+  clip-path: path('M 1 6 Q 0 6 0 8.5 Q 0 11 1 11 L 24 11 L 32 2 Z');
   overflow: hidden;
   &::before {
     content: '';
@@ -647,8 +753,8 @@ const VolumeThumb = styled.div`
   position: absolute;
   top: 50%;
   transform: translateY(-50%) rotate(90deg);
-  width: 18px;
-  height: 13px;
+  width: 14px;
+  height: 10px;
   background: url('/buttons/Bitmap2242.png') center / contain no-repeat;
   cursor: grab;
   @media (hover: hover) {
