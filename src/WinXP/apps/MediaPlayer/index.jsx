@@ -4,7 +4,14 @@ import { WindowDropDowns } from 'components';
 import dropDownData from './dropDownData';
 
 export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick = false, defaultMuted = false, loop = false }) {
+  const fileName = decodeURIComponent(
+    String(src || '')
+      .split('/')
+      .pop()
+      .split('?')[0],
+  );
   const [playing, setPlaying] = useState(false);
+  const [bitrateKbps, setBitrateKbps] = useState(null);
   const [volume, setVolume] = useState(70);
   const [muted, setMuted] = useState(defaultMuted);
   const videoRef = useRef(null);
@@ -48,6 +55,16 @@ export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick
     };
     const onLoadedMetadata = () => {
       if (statusDurRef.current) statusDurRef.current.textContent = `/ ${fmtTime(video.duration)}`;
+      if (src && video.duration > 0) {
+        fetch(src, { method: 'HEAD' })
+          .then((res) => {
+            const len = Number(res.headers.get('content-length'));
+            if (len > 0 && video.duration > 0) {
+              setBitrateKbps(Math.round((len * 8) / (video.duration * 1000)));
+            }
+          })
+          .catch(() => {});
+      }
     };
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
@@ -198,6 +215,14 @@ export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick
       video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
   }
 
+  const statusText = playing
+    ? fileName
+      ? bitrateKbps
+        ? `Playing '${fileName}': ${bitrateKbps} K bits/second`
+        : `Playing '${fileName}'`
+      : 'Playing'
+    : 'Paused';
+
   return (
     <Container>
       <MenuBar>
@@ -215,11 +240,18 @@ export default function MediaPlayer({ onClose, src = '/moe.mp4', autoPlayOnClick
           />
         </NowPlaying>
         <StatusBar>
-          <StatusLabel>
-            <img key={playing ? 'playing' : 'paused'} src={playing ? '/Icons/playing.gif' : '/Icons/pause.gif'} alt="" />
-            {playing ? 'Playing' : 'Paused'}
+          <StatusLabel title={statusText}>
+            <img
+              key={playing ? 'playing' : 'paused'}
+              src={playing ? '/Icons/playing.gif' : '/Icons/pause.gif'}
+              alt=""
+            />
+            <StatusText>{statusText}</StatusText>
           </StatusLabel>
-          <span><span ref={statusTimeRef}>0:00</span> <span ref={statusDurRef}>/ 0:00</span></span>
+          <StatusTime>
+            <span ref={statusTimeRef}>0:00</span>{' '}
+            <span ref={statusDurRef}>/ 0:00</span>
+          </StatusTime>
         </StatusBar>
         <Controls>
         <PlayPauseBtn
@@ -303,24 +335,40 @@ const StatusBar = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   background: #000;
-  border-top: 1px solid #fff;
-  padding: 0px 20px; 
+  border-top: 1px solid #c1c1c8;
+  padding: 0px 20px;
   font-size: 15px;
-  color:  #8dafd4;
+  color: #8dafd4;
   flex-shrink: 0;
 `;
-
 
 const StatusLabel = styled.span`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
   img {
     width: 42px;
     height: 22px;
     object-fit: contain;
+    flex-shrink: 0;
   }
+`;
+
+const StatusText = styled.span`
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+`;
+
+const StatusTime = styled.span`
+  flex-shrink: 0;
+  white-space: nowrap;
 `;
 
 const Video = styled.video`
@@ -332,14 +380,22 @@ const Video = styled.video`
 const Controls = styled.div`
   background: linear-gradient(
     to bottom,
-    #b0c4de 0%,
-    #7a96d4 10%,
-    #5b7cc2 50%,
-    #4c5fb5 75%,
-    #415ab3 95%,
-    #2a337a 100%
+    #99c6ff 0%,
+    #91bcff 2%,
+    #87b0ff 5%,
+    #769bec 7%,
+    #6b8cd2 10%,
+    #6482c4 12%,
+    #6280c0 14%,
+    #6280c0 34%,
+    #6079bc 48%,
+    #5970b4 60%,
+    #5365ad 70%,
+    #4d5ca5 80%,
+    #49529f 90%,
+    #4b53a6 95%,
+    #3b4088 100%
   );
-  border-top: 1px solid #d1e0f3;
   border-bottom: 1px solid #1a2a52;
   padding: 4px 8px;
   height: 60px;
@@ -360,11 +416,11 @@ const ControlsRight = styled.div`
 
 
 const SeekBackBtn = styled.button`
-  width: 16px;
-  height: 13px;
+  width: 20px;
+  height: 16px;
   flex-shrink: 0;
   border: none;
-  background: url('/buttons/Bitmap1833.png') center / contain no-repeat;
+  background: url('/buttons/Bitmap1832.png') center / contain no-repeat;
   cursor: pointer;
   padding: 0;
   margin-right: 8px;
@@ -373,14 +429,17 @@ const SeekBackBtn = styled.button`
       background: url('/buttons/Bitmap1834.png') center / contain no-repeat;
     }
   }
+  &:active {
+    background: url('/buttons/Bitmap1833.png') center / contain no-repeat;
+  }
 `;
 
 const SeekFwdBtn = styled.button`
-  width: 16px;
-  height: 13px;
+  width: 20px;
+  height: 16px;
   flex-shrink: 0;
   border: none;
-  background: url('/buttons/Bitmap1837.png') center / contain no-repeat;
+  background: url('/buttons/Bitmap1836.png') center / contain no-repeat;
   cursor: pointer;
   padding: 0;
   margin-left: 4px;
@@ -389,13 +448,16 @@ const SeekFwdBtn = styled.button`
       background: url('/buttons/Bitmap1838.png') center / contain no-repeat;
     }
   }
+  &:active {
+    background: url('/buttons/Bitmap1837.png') center / contain no-repeat;
+  }
 `;
 
 const SeekRow = styled.div`
   display: flex;
   align-items: center;
   position: relative;
-  top: 5px;
+  top: 4px;
   margin-left: -12px;
 `;
 
