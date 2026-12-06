@@ -334,9 +334,17 @@ export default function MediaPlayer({
               />
               <VolumeWrapper ref={volTrackRef} onMouseDown={onVolTrackMouseDown} onTouchStart={onVolTrackTouchStart}>
                 <VolumeTrack>
-                  <VolumeFill style={{ width: `${muted ? 0 : volume}%` }} />
+                  <VolumeFill
+                    style={{
+                      width: muted || volume === 0 ? '0px' : `${4 + (volume / 100) * 33}px`,
+                    }}
+                  />
                 </VolumeTrack>
-                <VolumeThumb style={{ left: `calc(${muted ? 0 : volume}% - 7px)` }} />
+                <VolumeThumb
+                  style={{
+                    left: `${4 + ((muted ? 0 : volume) / 100) * 33 - 7.5}px`,
+                  }}
+                />
               </VolumeWrapper>
             </VolumeGroup>
           </BottomRow>
@@ -387,6 +395,7 @@ const TopBarLeft = styled.div`
   flex: 1;
   height: 13px;
   background: url('/buttons/Bitmap1801.png') left top / 30px 13px repeat-x;
+  filter: brightness(1.09) contrast(0.88);
 `;
 
 const TopBarRight = styled.div`
@@ -717,27 +726,20 @@ const MuteBtn = styled.button`
 `;
 
 const VolumeWrapper = styled.div`
-  width: 32px;
-  height: 11px;
+  width: 41px;
+  height: 15px;
   position: relative;
   cursor: pointer;
   align-self: center;
   overflow: visible;
-  margin-top: -3px;
+  margin-top: 0px;
 `;
 
 const VolumeTrack = styled.div`
   position: absolute;
   inset: 0;
-  clip-path: path('M 1 6 Q 0 6 0 8.5 Q 0 11 1 11 L 24 11 L 32 2 Z');
+  background: url('/buttons/Bitmap1843.png') left center / 41px 15px no-repeat;
   overflow: hidden;
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, #2a4a8a 5%, #3a5faa 50%, #5580c8 80%, #588ad0 100%);
-    pointer-events: none;
-  }
 `;
 
 const VolumeFill = styled.div`
@@ -745,7 +747,7 @@ const VolumeFill = styled.div`
   left: 0;
   top: 0;
   height: 100%;
-  background: #55c166;
+  background: url('/buttons/Bitmap1844.png') left center / 41px 15px no-repeat;
   pointer-events: none;
 `;
 
@@ -753,8 +755,8 @@ const VolumeThumb = styled.div`
   position: absolute;
   top: 50%;
   transform: translateY(-50%) rotate(90deg);
-  width: 14px;
-  height: 10px;
+  width: 15px;
+  height: 11px;
   background: url('/buttons/Bitmap2242.png') center / contain no-repeat;
   cursor: grab;
   @media (hover: hover) {
