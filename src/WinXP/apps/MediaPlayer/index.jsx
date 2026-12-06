@@ -394,8 +394,22 @@ const TopBar = styled.div`
 const TopBarLeft = styled.div`
   flex: 1;
   height: 13px;
-  background: url('/buttons/Bitmap1801.png') left top / 30px 13px repeat-x;
-  filter: brightness(1.09) contrast(0.88);
+  background: linear-gradient(
+    to bottom,
+    #cdcdcd 0%,
+    #ffffff 8%,
+    #ffffff 16%,
+    #e5e5f1 25%,
+    #ccccd7 33%,
+    #babac4 42%,
+    #a9a9b2 50%,
+    #9999a1 58%,
+    #88888e 67%,
+    #838389 75%,
+    #93939a 83%,
+    #9b9ba4 92%,
+    #6a6a75 100%
+  );
 `;
 
 const TopBarRight = styled.div`
