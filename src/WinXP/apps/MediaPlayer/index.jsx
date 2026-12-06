@@ -277,7 +277,7 @@ export default function MediaPlayer({
               aria-label="fit screen to original video size"
               onClick={fitToOriginalVideoSize}
             />
-            <TopDeadBtn $bg="/buttons/Bitmap1814.png" aria-hidden="true" />
+            <TopDeadBtn $bg="/buttons/Bitmap1812.png" aria-hidden="true" />
           </TopBarRight>
         </TopBar>
         <NowPlaying ref={nowPlayingRef}>
@@ -396,19 +396,19 @@ const TopBarLeft = styled.div`
   height: 13px;
   background: linear-gradient(
     to bottom,
-    #cdcdcd 0%,
+    #d4d4d4 0%,
     #ffffff 8%,
     #ffffff 16%,
-    #e5e5f1 25%,
-    #ccccd7 33%,
-    #babac4 42%,
-    #a9a9b2 50%,
-    #9999a1 58%,
-    #88888e 67%,
-    #838389 75%,
-    #93939a 83%,
-    #9b9ba4 92%,
-    #6a6a75 100%
+    #ececf5 25%,
+    #d8d8e1 33%,
+    #c8c8d1 42%,
+    #b9b9c2 50%,
+    #aeaeb6 58%,
+    #a1a1a8 67%,
+    #9c9ca3 75%,
+    #ababB3 83%,
+    #b5b5be 92%,
+    #878792 100%
   );
 `;
 
