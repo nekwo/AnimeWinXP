@@ -58,7 +58,8 @@ export default function MediaPlayer({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const fmtTime = (t) => `${Math.floor(t / 60)}:${Math.floor(t % 60).toString().padStart(2, '0')}`;
+    const fmtTime = (t) =>
+      `${Math.floor(t / 60).toString().padStart(2, '0')}:${Math.floor(t % 60).toString().padStart(2, '0')}`;
     const onTimeUpdate = () => {
       updateSeekDom((video.currentTime / video.duration) * 100 || 0);
       if (statusTimeRef.current) statusTimeRef.current.textContent = fmtTime(video.currentTime);
@@ -301,8 +302,8 @@ export default function MediaPlayer({
             <StatusText>{statusText}</StatusText>
           </StatusLabel>
           <StatusTime>
-            <span ref={statusTimeRef}>0:00</span>{' '}
-            <span ref={statusDurRef}>/ 0:00</span>
+            <span ref={statusTimeRef}>00:00</span>{' '}
+            <span ref={statusDurRef}>/ 00:00</span>
           </StatusTime>
         </StatusBar>
         <Controls>
@@ -466,22 +467,24 @@ const StatusBar = styled.div`
   gap: 8px;
   background: #000;
   border-top: 1px solid #c1c1c8;
-  padding: 0px 14px;
-  height: 21px;
-  font-size: 13px;
-  color: #8dafd4;
+  padding: 0px 10px;
+  height: 18px;
+  font-family: 'Microsoft Sans Serif', Arial, Tahoma, sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  color: #88b6ff;
   flex-shrink: 0;
 `;
 
 const StatusLabel = styled.span`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
   flex: 1;
   img {
     width: 30px;
-    height: 16px;
+    height: 15px;
     object-fit: contain;
     flex-shrink: 0;
   }

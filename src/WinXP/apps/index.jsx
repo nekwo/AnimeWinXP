@@ -125,7 +125,7 @@ export const defaultAppState = [
     },
     defaultSize: {
       width: 570,
-      height: 696,
+      height: 693,
     },
     defaultOffset: {
       x: 250,
@@ -134,7 +134,7 @@ export const defaultAppState = [
     resizable: true,
     minimized: false,
     maximized: false,
-    mobileSize: { width: 300, height: 426 },
+    mobileSize: { width: 300, height: 423 },
     mobileOffset: { x: 20, y: 270 },
     injectProps: {
       src: '/boi.mp4',
@@ -154,7 +154,7 @@ export const defaultAppState = [
     },
     defaultSize: {
       width: 1040,
-      height: 706,
+      height: 703,
     },
     defaultOffset: {
       x: 900,
@@ -163,7 +163,7 @@ export const defaultAppState = [
     resizable: true,
     minimized: false,
     maximized: false,
-    mobileSize: { width: 340, height: 319 },
+    mobileSize: { width: 340, height: 316 },
     mobileOffset: { x: 20, y: 60 },
     injectProps: { src: '/moe.mp4', autoPlayOnClick: true, defaultMuted: true, loop: true },
     id: genId(),
@@ -177,7 +177,7 @@ export const defaultAppState = [
     },
     defaultSize: {
       width: 570,
-      height: 696,
+      height: 693,
     },
     defaultOffset: {
       x: 1950,
@@ -186,7 +186,7 @@ export const defaultAppState = [
     resizable: true,
     minimized: false,
     maximized: false,
-    mobileSize: { width: 300, height: 426 },
+    mobileSize: { width: 300, height: 423 },
     mobileOffset: { x: 340, y: 60 },
     injectProps: { src: '/videos/tomoko.mp4', autoPlayOnClick: true, defaultMuted: true, loop: true},
     id: genId(),
@@ -200,7 +200,7 @@ export const defaultAppState = [
     },
     defaultSize: {
       width: 570,
-      height: 451,
+      height: 448,
     },
     defaultOffset: {
       x: 1950,
@@ -209,7 +209,7 @@ export const defaultAppState = [
     resizable: true,
     minimized: false,
     maximized: false,
-    mobileSize: { width: 300, height: 299 },
+    mobileSize: { width: 300, height: 296 },
     mobileOffset: { x: 340, y: 500 },
     injectProps: { src: '/videos/monogatari_loud.mp4', autoPlayOnClick: true, defaultMuted: true, loop: true},
     id: genId(),
@@ -223,7 +223,7 @@ export const defaultAppState = [
     },
     defaultSize: {
       width: 570,
-      height: 451,
+      height: 448,
     },
     defaultOffset: {
       x: 1150,
@@ -232,7 +232,7 @@ export const defaultAppState = [
     resizable: true,
     minimized: false,
     maximized: false,
-    mobileSize: { width: 300, height: 299 },
+    mobileSize: { width: 300, height: 296 },
     mobileOffset: { x: 20, y: 580 },
     injectProps: { src: '/videos/tlr.mp4', autoPlayOnClick: true, defaultMuted: true, loop: true},
     id: genId(),
@@ -444,7 +444,7 @@ export const appSettings = {
     component: MediaPlayer,
     defaultSize: {
       width: 520,
-      height: 418,
+      height: 415,
     },
     defaultOffset: {
       x: 590,
